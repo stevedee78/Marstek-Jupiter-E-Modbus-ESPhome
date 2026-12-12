@@ -442,7 +442,6 @@ text_sensor:
     name: "MAC Address"
     address: 0x1100
     register_type: holding
-    register_count: 6
     response_size: 12
     raw_encode: ANSI
     entity_category: diagnostic
@@ -460,7 +459,6 @@ text_sensor:
     name: "Communication Module"
     address: 0x1200
     register_type: holding
-    register_count: 6
     response_size: 12
     raw_encode: ANSI
     entity_category: diagnostic

@@ -12,6 +12,7 @@ Repository-Aufräumung und Dokumentations-Update:
 - ESPHome: Online-/Offline-Logging für den Modbus-Controller ergänzt
 - ESPHome: doppelte interne Rohsensoren (`EMS Mode Raw`, `Charge Status Raw`) und redundantes `interval`-Update entfernt
 - ESPHome: Energiezähler auf `state_class: total_increasing` umgestellt
+- ESPHome: Konfiguration mit ESPHome 2026.11.3 validiert und für den D1 Mini vollständig kompiliert (RAM 42,8 %, Flash 43,8 %); veraltete `register_count`-Zeilen bei den ASCII-Textsensoren entfernt
 - Neue Dokumentation: `docs/TROUBLESHOOTING.md`, `docs/ESP32.md`, `ESPhome/README.md`, `CONTRIBUTING.md`
 - Bild- und Wiring-Ordner mit Index-READMEs versehen
 
