@@ -79,7 +79,7 @@ Die Konfiguration stellt u. a. bereit:
 | Netz/Akku | `Grid Power`, `Battery Voltage`, `Battery SOC`, `BMS Temperature` |
 | Energie | Tages-/Monatserzeugung und Tages-/Monats-Netzeinspeisung |
 | Diagnose | Geräte-ID, EMS/INV/MPPT/BMS/Screen-Version, Gerätetyp, PV-/INV-Status, MAC-Adresse, Kommunikationsmodul |
-| Optional/diagnostisch | Scan-Register `0x0020`/`0x0021` (standardmäßig deaktiviert, Bedeutung noch nicht vollständig bestätigt) |
+| Optional/diagnostisch | Scan-Register `0x0020`/`0x0021` (standardmäßig deaktiviert; per Gerätetest am Jupiter E als weitere Batteriespannungs-Messungen bestätigt) |
 
 Bestehende Sensor-Namen wurden bei der Repo-Aufräumung nicht umbenannt, damit Home-Assistant-Entitäten stabil bleiben. Entfernt wurden nur zwei interne doppelte Rohsensoren ohne eigene Home-Assistant-Entität.
 

@@ -33,11 +33,11 @@ Diese Liste führt die ursprünglich dokumentierten Register und die später per
 | `0x000B` | PV4 Current | u16 | 0,1 A | Bestätigt | |
 | `0x000C` | PV4 Power | u16 | 1 W | Bestätigt | |
 | `0x000D` | Grid Power / AC Output Power | u16 | 1 W | Bestätigt | Netz-/AC-Leistung |
-| `0x000E` | BMS Temperature | u16 | 0,1 °C | Scan | Jupiter C: plausibel. Jupiter E: mehrfach nahezu konstant um 25 °C beobachtet |
+| `0x000E` | BMS Temperature | u16 | 0,1 °C | Bestätigt | Jupiter C: plausibel. Jupiter E: grob aufgelöst, im Gerätetest (12.12.2026) konstant 25,0 °C – als Temperatur-Trigger ungeeignet |
 | `0x000F` | Battery Voltage | u16 | 0,1 V | Bestätigt | Beispiel: Rohwert 550 → 55,0 V |
 | `0x0010` | Battery SOC | u16 | 1 % | Bestätigt | Ladezustand |
-| `0x0020` | Battery Voltage (Scan) | u16 | 0,016 V | Scan | Rohwert folgt der Batteriespannung, weicht aber leicht von `0x000F` ab; genaue Bedeutung offen |
-| `0x0021` | Battery Voltage (Scan) | u16 | 0,016 V | Scan | Wie `0x0020`, leicht abweichender Wert; genaue Bedeutung offen |
+| `0x0020` | Battery Voltage (Scan) | u16 | 0,016 V | Bestätigt | Gerätetest Jupiter E (12.12.2026): 52,40 V bei Batteriespannung (`0x000F`) 52,3 V – weitere Spannungsmessung, vermutlich BMS-/Pack-Spannung |
+| `0x0021` | Battery Voltage (Scan) | u16 | 0,016 V | Bestätigt | Gerätetest Jupiter E (12.12.2026): 52,34 V bei Batteriespannung (`0x000F`) 52,3 V – weitere Spannungsmessung, vermutlich BMS-/Pack-Spannung |
 | `0x0023` | Unbekannt | u16 | – | Unbekannt | Scan-Wert schwankte ungefähr zwischen 61 und 82 |
 
 ## Energiezähler
@@ -61,7 +61,7 @@ Diese Liste führt die ursprünglich dokumentierten Register und die später per
 | `0x0022` | Screen Version | u16 | – | Bestätigt | |
 | `0x0025` | Device Type | u16 | – | Bestätigt | Zuordnung siehe unten |
 
-Gerätetyp-Zuordnung aus Community-Registerlisten:
+Gerätetyp-Zuordnung aus Community-Registerlisten (Wert 3 am Jupiter E per Gerätetest am 12.12.2026 bestätigt):
 
 | Wert | Gerät |
 |---:|---|
@@ -94,8 +94,20 @@ Jedes Register enthält zwei ASCII-Zeichen (High Byte = erstes Zeichen, Low Byte
 
 | Adresse | Name | Länge | Status | Beispiel |
 |---:|---|---:|---|---|
-| `0x1100`–`0x1105` | MAC Address | 6 Register / 12 Zeichen | Scan | `4214e4db2236` → `42:14:e4:db:22:36` |
-| `0x1200`–`0x1205` | Communication Module | 6 Register / 12 Zeichen | Scan | `202409090159`; Wert entspricht der Anzeige „Kommunikationsmodul“ in der Marstek-App |
+| `0x1100`–`0x1105` | MAC Address | 6 Register / 12 Zeichen | Bestätigt | `4214e4db2236` → `42:14:e4:db:22:36`. Gerätetest Jupiter E (12.12.2026): MAC des Marstek-Kommunikationsmoduls (nicht die MAC des ESP8266/ESP32) |
+| `0x1200`–`0x1205` | Communication Module | 6 Register / 12 Zeichen | Bestätigt | `202409090159`; Wert entspricht der Anzeige „Kommunikationsmodul“ in der Marstek-App, am Jupiter E per Gerätetest bestätigt |
+
+## Gerätetest Jupiter E (12.12.2026)
+
+Die bereinigte ESPHome-Konfiguration dieses Repositorys wurde auf einem Jupiter E 800 W (BMS 210, EMS 140, INV 108, MPPT 213, Screen 110) mit einem Wemos D1 Mini und ESPHome 2026.11.3 per OTA geflasht und getestet:
+
+- Alle bisherigen Sensoren liefern unverändert Werte; Energiezähler (u. a. Monthly Generation) laufen weiter.
+- `0x1100`–`0x1105` liefert die MAC-Adresse des Marstek-Kommunikationsmoduls im Format `xx:xx:xx:xx:xx:xx` (Gerätetest: `24:19:72:xx:xx:xx`, letzte Bytes maskiert). Sie unterscheidet sich von der MAC des ESP8266/ESP32.
+- `0x1200`–`0x1205` liefert den Wert des Kommunikationsmoduls (`202409090159`).
+- Device Type (`0x0025`) = 3 → „Jupiter E 800 W“.
+- `0x0020` = 52,40 V und `0x0021` = 52,34 V (je ×0,016) bei Batteriespannung (`0x000F`) 52,3 V – beide Register sind weitere Spannungsmessungen.
+- BMS Temperature (`0x000E`) bleibt am Jupiter E konstant bei 25,0 °C und ist als Temperatur-Trigger ungeeignet.
+- Modbus-Zyklen alle 15 s ohne wiederkehrende Timeouts im Beobachtungsfenster.
 
 ## Weitere Scan-Register ohne Zuordnung
 

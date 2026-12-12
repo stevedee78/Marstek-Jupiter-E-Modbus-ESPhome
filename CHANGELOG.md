@@ -13,6 +13,7 @@ Repository-Aufräumung und Dokumentations-Update:
 - ESPHome: doppelte interne Rohsensoren (`EMS Mode Raw`, `Charge Status Raw`) und redundantes `interval`-Update entfernt
 - ESPHome: Energiezähler auf `state_class: total_increasing` umgestellt
 - ESPHome: Konfiguration mit ESPHome 2026.11.3 validiert und für den D1 Mini vollständig kompiliert (RAM 42,8 %, Flash 43,8 %); veraltete `register_count`-Zeilen bei den ASCII-Textsensoren entfernt
+- Gerätetest auf Jupiter E 800 W bestanden (12.12.2026, OTA-Flash mit ESPHome 2026.11.3): MAC Address (0x1100, MAC des Kommunikationsmoduls), Communication Module (0x1200), Device Type 3 = Jupiter E 800 W und die Scan-Register 0x0020/0x0021 als Batteriespannungen (×0,016, Abweichung ≤0,1 V) bestätigt; BMS Temperature am Jupiter E konstant 25,0 °C. Details in `ModbusAdressen/Register.md`
 - Neue Dokumentation: `docs/TROUBLESHOOTING.md`, `docs/ESP32.md`, `ESPhome/README.md`, `CONTRIBUTING.md`
 - Bild- und Wiring-Ordner mit Index-READMEs versehen
 

@@ -40,7 +40,7 @@ Modbus-Parameter:
 
 - Bestehende Sensor-Namen bleiben stabil, damit Home-Assistant-Entitäten nicht unnötig wechseln.
 - `BMS Temperature` (`0x000E`) ist neu aufgenommen. Am Jupiter C liefert das Register plausible Werte; am Jupiter E wurde mehrfach ein nahezu konstanter Wert um 25 °C beobachtet.
-- `Battery Voltage 0x0020` und `Battery Voltage 0x0021` sind diagnostisch und standardmäßig deaktiviert, weil Bedeutung/Skalierung aus dem Register-Scan noch nicht vollständig bestätigt sind. In Home Assistant können sie bei Bedarf aktiviert werden.
+- `Battery Voltage 0x0020` und `Battery Voltage 0x0021` sind diagnostisch und standardmäßig deaktiviert. Per Gerätetest am Jupiter E (12.12.2026) sind sie als weitere Batteriespannungs-Messungen mit Skalierung ×0,016 bestätigt (Abweichung ≤0,1 V zur Batteriespannung). In Home Assistant können sie bei Bedarf aktiviert werden.
 - `MAC Address` und `Communication Module` sind diagnostische Textsensoren aus den ASCII-Registerblöcken `0x1100`–`0x1105` und `0x1200`–`0x1205`.
 - Energiezähler nutzen `state_class: total_increasing`, weil Tages-/Monatswerte zurückgesetzt werden.
 - Die Konfiguration loggt `Marstek Modbus online/offline`, startet den ESP aber nicht automatisch neu. Ein optionales Watchdog-Beispiel für ESP32 steht in [`../docs/ESP32.md`](../docs/ESP32.md).
