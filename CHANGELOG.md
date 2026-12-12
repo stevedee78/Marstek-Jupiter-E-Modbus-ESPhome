@@ -1,0 +1,18 @@
+# Changelog
+
+## Unreleased – 2026-12-12
+
+Repository-Aufräumung und Dokumentations-Update:
+
+- README neu strukturiert: Schnellstart, Verdrahtung, Entitäten, Register, ESP32- und Troubleshooting-Links
+- Registerliste in `ModbusAdressen/Register.md` neu formatiert und um Scan-Register aus Issue #9 ergänzt
+- ESPHome: `BMS Temperature` (`0x000E`) aufgenommen
+- ESPHome: diagnostische, standardmäßig deaktivierte Scan-Sensoren `Battery Voltage 0x0020` und `Battery Voltage 0x0021` aufgenommen
+- ESPHome: Textsensoren `MAC Address`, `Communication Module` und `Device Type Name` aufgenommen
+- ESPHome: Online-/Offline-Logging für den Modbus-Controller ergänzt
+- ESPHome: doppelte interne Rohsensoren (`EMS Mode Raw`, `Charge Status Raw`) und redundantes `interval`-Update entfernt
+- ESPHome: Energiezähler auf `state_class: total_increasing` umgestellt
+- Neue Dokumentation: `docs/TROUBLESHOOTING.md`, `docs/ESP32.md`, `ESPhome/README.md`, `CONTRIBUTING.md`
+- Bild- und Wiring-Ordner mit Index-READMEs versehen
+
+Kompatibilität: Bestehende Sensor-Namen bleiben unverändert. Der Anzeigename des ESPHome-Geräts wurde von `Marstek_ModBus` zu `Marstek Modbus` geglättet.

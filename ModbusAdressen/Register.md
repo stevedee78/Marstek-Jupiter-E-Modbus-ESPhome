@@ -1,44 +1,127 @@
-| Function ID (HEX) | Name                               | Bytes | Datentyp | Skalierung | Beispielwert (Hex) | Beispielwert (Dezimal) | Beschreibung                                   |
-|-------------------|------------------------------------|-------|----------|------------|--------------------|------------------------|------------------------------------------------|
-| 0x0001            | PV1 voltage                        | 2     | u16      | 0.1 V      | 450 (0EC)          | 45 V                   | Spannung von PV1                               |
-| 0x0002            | PV1 current                        | 2     | u16      | 0.1 A      | 150 (0EC)          | 15 A                   | Strom von PV1                                  |
-| 0x0003            | PV1 power                          | 2     | u16      | 1 W        | 250 (0EC)          | 250 W                  | Leistung von PV1                               |
-| 0x0004            | PV2 voltage                        | 2     | u16      | 0.1 V      | 450 (0EC)          | 45 V                   | Spannung von PV2                               |
-| 0x0005            | PV2 current                        | 2     | u16      | 0.1 A      | 150 (0EC)          | 15 A                   | Strom von PV2                                  |
-| 0x0006            | PV2 power                          | 2     | u16      | 1 W        | 250 (0EC)          | 250 W                  | Leistung von PV2                               |
-| 0x0007            | PV3 voltage                        | 2     | u16      | 0.1 V      | 450 (0EC)          | 45 V                   | Spannung von PV3                               |
-| 0x0008            | PV3 current                        | 2     | u16      | 0.1 A      | 150 (0EC)          | 15 A                   | Strom von PV3                                  |
-| 0x0009            | PV3 power                          | 2     | u16      | 1 W        | 250 (0EC)          | 250 W                  | Leistung von PV3                               |
-| 0x000A            | PV4 voltage                        | 2     | u16      | 0.1 V      | 450 (0EC)          | 45 V                   | Spannung von PVA                               |
-| 0x000B            | PV4 current                        | 2     | u16      | 0.1 A      | 150 (0EC)          | 15 A                   | Strom von PVA                                  |
-| 0x000C            | PV4 power                          | 2     | u16      | 1 W        | 250 (0EC)          | 250 W                  | Leistung von PVA                               |
-| 0x000D            | grid power                         | 2     | u16      | 1 W        | 500 (0EC)          | 500 W                  | Netzleistung                                   |
-| 0x000F            | battery voltage                    | 2     | u16      | 0.1 V      | 550 (0EC)          | 55 V                   | Batteriespannung                               |
-| 0x0010            | battery SOC                        | 2     | u16      | 1 %        | 100 (0EC)          | 100 %                  | Batterie-Ladezustand (SOC)                     |
-| 0x0013            | Daily power generation             | 4     | u32      | 0.01 kWh   | 100 (0EC)          | 1 kWh                  | Tägliche Energieerzeugung                      |
-| 0x0015            | Monthly power generation           | 4     | u32      | 0.01 kWh   | 100 (0EC)          | 1 kWh                  | Monatliche Energieerzeugung                    |
-| 0x0017            | Daily grid-connected electricity   | 4     | u32      | 0.01 kWh   | 100 (0EC)          | 1 kWh                  | Tägliche Netzeinspeisung                       |
-| 0x0019            | Monthly grid-connected electricity | 4     | u32      | 0.01 kWh   | 100 (0EC)          | 1 kWh                  | Monatliche Netzeinspeisung                     |
-| 0x001B            | get the device ID                  | 2     | u16      | –          | –                  | –                      | Geräte-ID abrufen                              |
-| 0x001C            | EMS version                        | 2     | u16      | –          | –                  | –                      | Version des EMS-Systems                        |
-| 0x001D            | INV version                        | 2     | u16      | –          | –                  | –                      | Version des Wechselrichters                    |
-| 0x001E            | MPPT version                       | 2     | u16      | –          | –                  | –                      | Version des MPPT-Controllers                   |
-| 0x001F            | BMS version                        | 2     | u16      | –          | –                  | –                      | Version des Batteriemanagementsystems (BMS)    |
-| 0x0022            | screen version                     | 2     | u16      | –          | –                  | –                      | Version der Anzeige                            |
-| 0x0025            | device type                        | 2     | u16      | –          | –                  | –                      | Gerätetyp                                      |
-| 0x1004            | PV1 working status                 | 2     | u16      | –          | –                  | –                      | Arbeitsstatus von PV1                          |
-| 0x1005            | PV2 working status                 | 2     | u16      | –          | –                  | –                      | Arbeitsstatus von PV2                          |
-| 0x1006            | PV3 working status                 | 2     | u16      | –          | –                  | –                      | Arbeitsstatus von PV3                          |
-| 0x1007            | PV4 working status                 | 2     | u16      | –          | –                  | –                      | Arbeitsstatus von PV4                          |
-| 0x1008            | INV working status                 | 2     | u16      | –          | –                  | –                      | Arbeitsstatus des Wechselrichters              |
-| 0x1009            | charge and discharge marker        | 2     | u16      | –          | –                  | –                      | Lade-/Entlade-Marker                           |
-| 0x100A            | allowable discharge power          | 2     | u16      | 1 W        | –                  | –                      | Zulässige Entladeleistung                      |
-| 0x4000            | surplus power feed-in              | 2     | u16      | –          | –                  | –                      | Überschussleistungseinspeisung                 |
-| 0x4001            | reset the jugter                   | 2     | u16      | –          | –                  | –                      | Zurücksetzen des Jugters (unbekannter Begriff) |
-| 0x4002            | select EMS mode                    | 2     | u16      | –          | –                  | –                      | EMS-Modus auswählen                            |
-| 0x4003            | set the grid-connected power       | 2     | u16      | 1 W        | –                  | –                      | Netzeinspeiseleistung festlegen                |
-| 0x4004            | set the Device ID                  | 2     | u16      | –          | –                  | –                      | Geräte-ID festlegen                            |
+# Modbus-Register – Marstek Jupiter C/E
 
+Diese Liste führt die ursprünglich dokumentierten Register und die später per Scan gefundenen Register zusammen.
 
+- Protokoll: Modbus RTU über RS485
+- Slave-Adresse: `1`
+- Baudrate: `115200`, 8N1
+- Register-Typ der gelesenen Werte: Holding Register
 
-![image](https://github.com/user-attachments/assets/8e10a0b8-39a0-4dcb-9799-d3f58f7e57cd)
+## Status-Legende
+
+| Status | Bedeutung |
+|---|---|
+| Bestätigt | In der ursprünglichen Register-Tabelle dokumentiert und in der ESPHome-Konfiguration verwendet |
+| Scan | Per Register-Scan gefunden (Issue #9), Bedeutung/Skalierung teilweise noch zu bestätigen |
+| Unbekannt | Register antwortet, Bedeutung noch nicht zugeordnet |
+| Schreiben unbestätigt | Register ist als Schreibregister dokumentiert, ein funktionierender Schreibweg ist aber nicht bestätigt |
+
+## PV, Netz und Akku
+
+| Adresse | Name | Typ | Skalierung | Status | Hinweise |
+|---:|---|---|---|---|---|
+| `0x0001` | PV1 Voltage | u16 | 0,1 V | Bestätigt | Beispiel: Rohwert 450 → 45,0 V |
+| `0x0002` | PV1 Current | u16 | 0,1 A | Bestätigt | Beispiel: Rohwert 150 → 15,0 A |
+| `0x0003` | PV1 Power | u16 | 1 W | Bestätigt | |
+| `0x0004` | PV2 Voltage | u16 | 0,1 V | Bestätigt | |
+| `0x0005` | PV2 Current | u16 | 0,1 A | Bestätigt | |
+| `0x0006` | PV2 Power | u16 | 1 W | Bestätigt | |
+| `0x0007` | PV3 Voltage | u16 | 0,1 V | Bestätigt | |
+| `0x0008` | PV3 Current | u16 | 0,1 A | Bestätigt | |
+| `0x0009` | PV3 Power | u16 | 1 W | Bestätigt | |
+| `0x000A` | PV4 Voltage | u16 | 0,1 V | Bestätigt | |
+| `0x000B` | PV4 Current | u16 | 0,1 A | Bestätigt | |
+| `0x000C` | PV4 Power | u16 | 1 W | Bestätigt | |
+| `0x000D` | Grid Power / AC Output Power | u16 | 1 W | Bestätigt | Netz-/AC-Leistung |
+| `0x000E` | BMS Temperature | u16 | 0,1 °C | Scan | Jupiter C: plausibel. Jupiter E: mehrfach nahezu konstant um 25 °C beobachtet |
+| `0x000F` | Battery Voltage | u16 | 0,1 V | Bestätigt | Beispiel: Rohwert 550 → 55,0 V |
+| `0x0010` | Battery SOC | u16 | 1 % | Bestätigt | Ladezustand |
+| `0x0020` | Battery Voltage (Scan) | u16 | 0,016 V | Scan | Rohwert folgt der Batteriespannung, weicht aber leicht von `0x000F` ab; genaue Bedeutung offen |
+| `0x0021` | Battery Voltage (Scan) | u16 | 0,016 V | Scan | Wie `0x0020`, leicht abweichender Wert; genaue Bedeutung offen |
+| `0x0023` | Unbekannt | u16 | – | Unbekannt | Scan-Wert schwankte ungefähr zwischen 61 und 82 |
+
+## Energiezähler
+
+| Adresse | Name | Typ | Skalierung | Status | Hinweise |
+|---:|---|---|---|---|---|
+| `0x0013` | Daily Generation | u32 | 0,01 kWh | Bestätigt | Tageserzeugung, 2 Register |
+| `0x0015` | Monthly Generation | u32 | 0,01 kWh | Bestätigt | Monatserzeugung, 2 Register |
+| `0x0017` | Daily Grid Feed | u32 | 0,01 kWh | Bestätigt | Tägliche Netzeinspeisung, 2 Register |
+| `0x0019` | Monthly Grid Feed | u32 | 0,01 kWh | Bestätigt | Monatliche Netzeinspeisung, 2 Register |
+
+## Geräte- und Versionsinfo
+
+| Adresse | Name | Typ | Skalierung | Status | Hinweise |
+|---:|---|---|---|---|---|
+| `0x001B` | Device ID | u16 | – | Bestätigt | |
+| `0x001C` | EMS Version | u16 | – | Bestätigt | |
+| `0x001D` | INV Version | u16 | – | Bestätigt | Wechselrichter-Version |
+| `0x001E` | MPPT Version | u16 | – | Bestätigt | |
+| `0x001F` | BMS Version | u16 | – | Bestätigt | |
+| `0x0022` | Screen Version | u16 | – | Bestätigt | |
+| `0x0025` | Device Type | u16 | – | Bestätigt | Zuordnung siehe unten |
+
+Gerätetyp-Zuordnung aus Community-Registerlisten:
+
+| Wert | Gerät |
+|---:|---|
+| 0 | Jupiter C 800 W |
+| 1 | Jupiter C 1000 W |
+| 2 | Jupiter C 600 W |
+| 3 | Jupiter E 800 W |
+| 4 | Jupiter E 1000 W |
+| 5 | Jupiter E 600 W |
+
+## Statusregister
+
+| Adresse | Name | Typ | Status | Hinweise |
+|---:|---|---|---|---|
+| `0x1000` | Unbekannt | u16 | Unbekannt | Scan-Wert 1 |
+| `0x1001` | Unbekannt | u16 | Unbekannt | Scan-Wert wechselte zwischen 2 und 3 |
+| `0x1002` | Unbekannt | u16 | Unbekannt | Scan-Wert 1 |
+| `0x1003` | Unbekannt | u16 | Unbekannt | Scan-Wert 1 |
+| `0x1004` | PV1 Working Status | u16 | Bestätigt | 0 = nicht aktiv, 1 = aktiv |
+| `0x1005` | PV2 Working Status | u16 | Bestätigt | 0 = nicht aktiv, 1 = aktiv |
+| `0x1006` | PV3 Working Status | u16 | Bestätigt | 0 = nicht aktiv, 1 = aktiv |
+| `0x1007` | PV4 Working Status | u16 | Bestätigt | 0 = nicht aktiv, 1 = aktiv |
+| `0x1008` | INV Working Status | u16 | Bestätigt | 0 = nicht aktiv, 1 = aktiv |
+| `0x1009` | Charge/Discharge Marker | u16 | Bestätigt | Lade-/Entlade-Marker, genaue Wertezuordnung offen |
+| `0x100A` | Allow Discharge Power | u16 | Bestätigt | Zulässige Entladeleistung in W |
+
+## ASCII-Blöcke
+
+Jedes Register enthält zwei ASCII-Zeichen (High Byte = erstes Zeichen, Low Byte = zweites Zeichen).
+
+| Adresse | Name | Länge | Status | Beispiel |
+|---:|---|---:|---|---|
+| `0x1100`–`0x1105` | MAC Address | 6 Register / 12 Zeichen | Scan | `4214e4db2236` → `42:14:e4:db:22:36` |
+| `0x1200`–`0x1205` | Communication Module | 6 Register / 12 Zeichen | Scan | `202409090159`; Wert entspricht der Anzeige „Kommunikationsmodul“ in der Marstek-App |
+
+## Weitere Scan-Register ohne Zuordnung
+
+Diese Register antworteten im Scan mit 0 oder ohne erkennbare Änderung und sind noch nicht zugeordnet:
+
+`0x0011`, `0x0012`, `0x0024`, `0x0026`, `0x0027`, `0x0028`, `0x0029`, `0x002A`
+
+## Schreibregister (Wirkung nicht bestätigt)
+
+Die folgenden Register stehen in der ursprünglichen Register-Tabelle. Ein erfolgreicher Schreibzugriff ist bisher nicht bestätigt; in Issue #9 wurde berichtet, dass Schreibversuche auf `0x4002`/`0x4003` per Modbus TCP ignoriert wurden. Die ESPHome-Konfiguration in diesem Repository bleibt deshalb read-only.
+
+| Adresse | Name | Typ | Skalierung | Status | Hinweise |
+|---:|---|---|---|---|---|
+| `0x4000` | Surplus Power Feed-in | u16 | – | Schreiben unbestätigt | Überschuss-Einspeisung |
+| `0x4001` | Reset | u16 | – | Schreiben unbestätigt | In der Vorlage als „reset the jugter“ bezeichnet; Bedeutung unklar |
+| `0x4002` | Select EMS Mode | u16 | – | Schreiben unbestätigt | EMS-Modus auswählen |
+| `0x4003` | Set Grid-connected Power | u16 | 1 W | Schreiben unbestätigt | Netzeinspeiseleistung festlegen |
+| `0x4004` | Set Device ID | u16 | – | Schreiben unbestätigt | Geräte-ID festlegen |
+
+Bitte Schreibversuche nur mit vollständigen Angaben dokumentieren: Gerätetyp, Firmware-Versionen, RS485/TCP-Gateway, Function Code (FC06/FC16), gesendeter Wert, Modbus-Antwort/Exception und beobachtete Wirkung.
+
+## Quellen und Hinweise
+
+- Ursprüngliche Register-Tabelle dieses Repositorys
+- Register-Scan und Diskussion in Issue #9
+- Community-Registerlisten, u. a. [modbusconnect: Jupiter C Plus](https://modbusconnect.com/configurations/marstek-jupiter-c-plus)
+- Vergleichswerte aus der Marstek-Cloud über [hm2mqtt](https://github.com/tomquist/hm2mqtt) (nur zum Abgleich, nicht Teil dieses Projekts)
+
+![Register-Tabelle Jupiter](../Bilder/RegisterTabelleJupiter.jpeg)

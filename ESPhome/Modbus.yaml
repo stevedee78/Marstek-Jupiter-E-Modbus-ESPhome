@@ -1,6 +1,19 @@
+# Marstek Jupiter C/E – Modbus (RS485) für ESPHome / Home Assistant
+#
+# Read-only Konfiguration: Diese Datei liest nur Register aus. Die in der
+# Registerliste genannten Schreibregister (0x4000–0x4004) sind nicht als
+# bestätigte Steuerung umgesetzt.
+#
+# Vor dem Flashen ersetzen:
+# - api.encryption.key, ota.password und wifi.ap.password durch eigene Werte
+# - wifi.ssid/wifi.password kommen aus secrets.yaml (wifi_ssid/wifi_password)
+#
+# Standard-Hardware dieser Datei: Wemos D1 Mini (ESP8266) + MAX485.
+# ESP32-Hinweise und ein optionales Watchdog-Beispiel stehen in docs/ESP32.md.
+
 esphome:
   name: marstek-modbus
-  friendly_name: Marstek_ModBus
+  friendly_name: Marstek Modbus
 
 esp8266:
   board: d1_mini
@@ -26,6 +39,7 @@ wifi:
 captive_portal:
 
 uart:
+  id: uart_marstek
   rx_pin: GPIO5
   tx_pin: GPIO2
   baud_rate: 115200
@@ -33,6 +47,7 @@ uart:
 
 modbus:
   id: modbus1
+  uart_id: uart_marstek
   flow_control_pin: GPIO4
 
 modbus_controller:
@@ -41,6 +56,14 @@ modbus_controller:
     modbus_id: modbus1
     setup_priority: -10
     update_interval: 15s
+    on_online:
+      then:
+        - logger.log: "Marstek Modbus online"
+    on_offline:
+      then:
+        - logger.log:
+            level: WARN
+            format: "Marstek Modbus offline (no response)"
 
 sensor:
   # PV1
@@ -51,6 +74,8 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "V"
     accuracy_decimals: 1
+    device_class: voltage
+    state_class: measurement
     filters: [multiply: 0.1]
 
   - platform: modbus_controller
@@ -60,6 +85,8 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "A"
     accuracy_decimals: 1
+    device_class: current
+    state_class: measurement
     filters: [multiply: 0.1]
 
   - platform: modbus_controller
@@ -80,6 +107,8 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "V"
     accuracy_decimals: 1
+    device_class: voltage
+    state_class: measurement
     filters: [multiply: 0.1]
 
   - platform: modbus_controller
@@ -89,6 +118,8 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "A"
     accuracy_decimals: 1
+    device_class: current
+    state_class: measurement
     filters: [multiply: 0.1]
 
   - platform: modbus_controller
@@ -109,6 +140,8 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "V"
     accuracy_decimals: 1
+    device_class: voltage
+    state_class: measurement
     filters: [multiply: 0.1]
 
   - platform: modbus_controller
@@ -118,6 +151,8 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "A"
     accuracy_decimals: 1
+    device_class: current
+    state_class: measurement
     filters: [multiply: 0.1]
 
   - platform: modbus_controller
@@ -138,6 +173,8 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "V"
     accuracy_decimals: 1
+    device_class: voltage
+    state_class: measurement
     filters: [multiply: 0.1]
 
   - platform: modbus_controller
@@ -147,6 +184,8 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "A"
     accuracy_decimals: 1
+    device_class: current
+    state_class: measurement
     filters: [multiply: 0.1]
 
   - platform: modbus_controller
@@ -191,6 +230,8 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "V"
     accuracy_decimals: 1
+    device_class: voltage
+    state_class: measurement
     filters: [multiply: 0.1]
 
   - platform: modbus_controller
@@ -202,6 +243,49 @@ sensor:
     device_class: battery
     state_class: measurement
 
+  # Scan-found in issue #9. Works on Jupiter C; on Jupiter E the value may
+  # stay near a constant 25 °C, so treat it as a diagnostic value there.
+  - platform: modbus_controller
+    name: "BMS Temperature"
+    address: 0x000E
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters: [multiply: 0.1]
+
+  # Scan-found battery-voltage-like registers (issue #9). Meaning/scaling
+  # (x0.016) are not fully confirmed, therefore diagnostic + disabled.
+  - platform: modbus_controller
+    name: "Battery Voltage 0x0020"
+    id: battery_voltage_0020
+    address: 0x0020
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+    filters: [multiply: 0.016]
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Battery Voltage 0x0021"
+    id: battery_voltage_0021
+    address: 0x0021
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+    filters: [multiply: 0.016]
+    entity_category: diagnostic
+    disabled_by_default: true
+
   # Energy counters
   - platform: modbus_controller
     name: "Daily Generation"
@@ -212,7 +296,7 @@ sensor:
     accuracy_decimals: 2
     filters: [multiply: 0.01]
     device_class: energy
-    state_class: measurement
+    state_class: total_increasing
 
   - platform: modbus_controller
     name: "Monthly Generation"
@@ -223,7 +307,7 @@ sensor:
     accuracy_decimals: 2
     filters: [multiply: 0.01]
     device_class: energy
-    state_class: measurement
+    state_class: total_increasing
 
   - platform: modbus_controller
     name: "Daily Grid Feed"
@@ -234,7 +318,7 @@ sensor:
     accuracy_decimals: 2
     filters: [multiply: 0.01]
     device_class: energy
-    state_class: measurement
+    state_class: total_increasing
 
   - platform: modbus_controller
     name: "Monthly Grid Feed"
@@ -245,7 +329,7 @@ sensor:
     accuracy_decimals: 2
     filters: [multiply: 0.01]
     device_class: energy
-    state_class: measurement
+    state_class: total_increasing
 
   # System Info
   - platform: modbus_controller
@@ -253,42 +337,50 @@ sensor:
     address: 0x001B
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "EMS Version"
     address: 0x001C
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "INV Version"
     address: 0x001D
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "MPPT Version"
     address: 0x001E
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "BMS Version"
     address: 0x001F
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "Screen Version"
     address: 0x0022
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "Device Type"
+    id: device_type_raw
     address: 0x0025
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   # Status registers
   - platform: modbus_controller
@@ -296,36 +388,42 @@ sensor:
     address: 0x1004
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "PV2 Status"
     address: 0x1005
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "PV3 Status"
     address: 0x1006
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "PV4 Status"
     address: 0x1007
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "INV Status"
     address: 0x1008
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "Charge Discharge Marker"
     address: 0x1009
     register_type: holding
     value_type: U_WORD
+    entity_category: diagnostic
 
   - platform: modbus_controller
     name: "Allow Discharge Power"
@@ -336,23 +434,77 @@ sensor:
     device_class: power
     state_class: measurement
 
+text_sensor:
+  # ASCII register blocks from the register scan in issue #9.
+  # Each register carries two ASCII characters.
   - platform: modbus_controller
-    id: ems_mode_raw
-    name: "EMS Mode Raw"
-    address: 0x100A
+    modbus_controller_id: marstek
+    name: "MAC Address"
+    address: 0x1100
     register_type: holding
-    value_type: U_WORD
-    internal: true
+    register_count: 6
+    response_size: 12
+    raw_encode: ANSI
+    entity_category: diagnostic
+    lambda: |-
+      if (x.size() != 12) return x;
+      std::string out;
+      for (size_t i = 0; i < x.size(); i += 2) {
+        if (!out.empty()) out += ':';
+        out += x.substr(i, 2);
+      }
+      return out;
 
   - platform: modbus_controller
-    id: charge_status_raw
-    name: "Charge Status Raw"
-    address: 0x1009
+    modbus_controller_id: marstek
+    name: "Communication Module"
+    address: 0x1200
     register_type: holding
-    value_type: U_WORD
-    internal: true
+    register_count: 6
+    response_size: 12
+    raw_encode: ANSI
+    entity_category: diagnostic
 
-interval:
-  - interval: 60s
-    then:
-      - component.update: marstek
+  - platform: template
+    name: "Device Type Name"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (!id(device_type_raw).has_state()) return {};
+      switch ((int) id(device_type_raw).state) {
+        case 0: return std::string("Jupiter C 800 W");
+        case 1: return std::string("Jupiter C 1000 W");
+        case 2: return std::string("Jupiter C 600 W");
+        case 3: return std::string("Jupiter E 800 W");
+        case 4: return std::string("Jupiter E 1000 W");
+        case 5: return std::string("Jupiter E 600 W");
+        default: return std::string("Unknown");
+      }
+
+# Optional scan registers (meaning not confirmed yet, see
+# ModbusAdressen/Register.md). Uncomment only for diagnostics; every extra
+# sensor adds Modbus traffic.
+#
+#  - platform: modbus_controller
+#    name: "Scan Register 0x1000"
+#    address: 0x1000
+#    register_type: holding
+#    value_type: U_WORD
+#    entity_category: diagnostic
+#    disabled_by_default: true
+#
+#  - platform: modbus_controller
+#    name: "Scan Register 0x1001"
+#    address: 0x1001
+#    register_type: holding
+#    value_type: U_WORD
+#    entity_category: diagnostic
+#    disabled_by_default: true
+#
+#  - platform: modbus_controller
+#    name: "Scan Register 0x0023"
+#    address: 0x0023
+#    register_type: holding
+#    value_type: U_WORD
+#    entity_category: diagnostic
+#    disabled_by_default: true
