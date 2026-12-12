@@ -15,6 +15,7 @@ Repository-Aufräumung und Dokumentations-Update:
 - ESPHome: Konfiguration mit ESPHome 2026.11.3 validiert und für den D1 Mini vollständig kompiliert (RAM 42,8 %, Flash 43,8 %); veraltete `register_count`-Zeilen bei den ASCII-Textsensoren entfernt
 - Gerätetest auf Jupiter E 800 W bestanden (12.12.2026, OTA-Flash mit ESPHome 2026.11.3): MAC Address (0x1100, MAC des Kommunikationsmoduls), Communication Module (0x1200), Device Type 3 = Jupiter E 800 W und die Scan-Register 0x0020/0x0021 als Batteriespannungen (×0,016, Abweichung ≤0,1 V) bestätigt; BMS Temperature am Jupiter E konstant 25,0 °C. Details in `ModbusAdressen/Register.md`
 - Korrektur zu `0x000E` (BMS Temperature): 30-Tage-Verlauf am Jupiter E zeigt keinen einzigen Wert ≠ 25,0 °C, auch nicht bei 550 W Ladeleistung – Status in der Registerliste auf „Scan“ zurückgesetzt; am Jupiter C stimmt das Register mit hm2mqtt überein
+- ESPHome: diagnostische Scan-Sensoren für die unzugeordneten Register `0x0011`, `0x0012`, `0x0023`, `0x0024`, `0x0026`–`0x002A`, `0x1000`–`0x1003` aufgenommen (Rohwerte, standardmäßig deaktiviert), um u. a. ein mögliches Temperatur-Register zu finden (`0x0023` schwankte im Scan ~61–82)
 - Neue Dokumentation: `docs/TROUBLESHOOTING.md`, `docs/ESP32.md`, `ESPhome/README.md`, `CONTRIBUTING.md`
 - Bild- und Wiring-Ordner mit Index-READMEs versehen
 

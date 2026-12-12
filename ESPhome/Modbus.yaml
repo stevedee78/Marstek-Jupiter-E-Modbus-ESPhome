@@ -243,8 +243,10 @@ sensor:
     device_class: battery
     state_class: measurement
 
-  # Scan-found in issue #9. Works on Jupiter C; on Jupiter E the value may
-  # stay near a constant 25 °C, so treat it as a diagnostic value there.
+  # Scan-found in issue #9. Matches the hm2mqtt BMS temperature on
+  # Jupiter C. On Jupiter E the value stayed at exactly 25.0 °C for
+  # 30 days (including 550 W charging days) - apparently a placeholder
+  # or extremely coarsely rounded, not a usable measurement there.
   - platform: modbus_controller
     name: "BMS Temperature"
     address: 0x000E
@@ -256,8 +258,9 @@ sensor:
     accuracy_decimals: 1
     filters: [multiply: 0.1]
 
-  # Scan-found battery-voltage-like registers (issue #9). Meaning/scaling
-  # (x0.016) are not fully confirmed, therefore diagnostic + disabled.
+  # Scan-found battery-voltage registers (issue #9). Device test on
+  # Jupiter E (2026-12-12) confirmed x0.016 scaling (52.40/52.34 V vs.
+  # 52.3 V battery voltage). Kept diagnostic + disabled by default.
   - platform: modbus_controller
     name: "Battery Voltage 0x0020"
     id: battery_voltage_0020
@@ -283,6 +286,128 @@ sensor:
     state_class: measurement
     accuracy_decimals: 2
     filters: [multiply: 0.016]
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  # Unassigned scan registers from issue #9 (raw values, meaning unknown).
+  # Diagnostic + disabled by default; enable in Home Assistant to observe
+  # them over a few days. 0x0023 fluctuated ~61-82 in the original scan
+  # and is the most interesting candidate (temperature-like behaviour
+  # would correlate with PV power / time of day).
+  - platform: modbus_controller
+    name: "Scan Register 0x0011"
+    address: 0x0011
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x0012"
+    address: 0x0012
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x0023"
+    address: 0x0023
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x0024"
+    address: 0x0024
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x0026"
+    address: 0x0026
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x0027"
+    address: 0x0027
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x0028"
+    address: 0x0028
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x0029"
+    address: 0x0029
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x002A"
+    address: 0x002A
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x1000"
+    address: 0x1000
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x1001"
+    address: 0x1001
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x1002"
+    address: 0x1002
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: modbus_controller
+    name: "Scan Register 0x1003"
+    address: 0x1003
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
     entity_category: diagnostic
     disabled_by_default: true
 
@@ -478,31 +603,3 @@ text_sensor:
         case 5: return std::string("Jupiter E 600 W");
         default: return std::string("Unknown");
       }
-
-# Optional scan registers (meaning not confirmed yet, see
-# ModbusAdressen/Register.md). Uncomment only for diagnostics; every extra
-# sensor adds Modbus traffic.
-#
-#  - platform: modbus_controller
-#    name: "Scan Register 0x1000"
-#    address: 0x1000
-#    register_type: holding
-#    value_type: U_WORD
-#    entity_category: diagnostic
-#    disabled_by_default: true
-#
-#  - platform: modbus_controller
-#    name: "Scan Register 0x1001"
-#    address: 0x1001
-#    register_type: holding
-#    value_type: U_WORD
-#    entity_category: diagnostic
-#    disabled_by_default: true
-#
-#  - platform: modbus_controller
-#    name: "Scan Register 0x0023"
-#    address: 0x0023
-#    register_type: holding
-#    value_type: U_WORD
-#    entity_category: diagnostic
-#    disabled_by_default: true
