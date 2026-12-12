@@ -33,7 +33,7 @@ Diese Liste führt die ursprünglich dokumentierten Register und die später per
 | `0x000B` | PV4 Current | u16 | 0,1 A | Bestätigt | |
 | `0x000C` | PV4 Power | u16 | 1 W | Bestätigt | |
 | `0x000D` | Grid Power / AC Output Power | u16 | 1 W | Bestätigt | Netz-/AC-Leistung |
-| `0x000E` | BMS Temperature | u16 | 0,1 °C | Bestätigt | Jupiter C: plausibel. Jupiter E: grob aufgelöst, im Gerätetest (12.12.2026) konstant 25,0 °C – als Temperatur-Trigger ungeeignet |
+| `0x000E` | BMS Temperature | u16 | 0,1 °C | Scan | Jupiter C: stimmt exakt mit der BMS-Temperatur aus hm2mqtt überein. Jupiter E: 30 Tage konstant 25,0 °C trotz Ladephasen bis ca. 550 W (Verlaufsprüfung 12.12.2026) – offenbar Platzhalterwert oder extrem grob gerundet, keine brauchbare Messung; ein anderer Jupiter-E-Nutzer sah kurzzeitig 26 °C |
 | `0x000F` | Battery Voltage | u16 | 0,1 V | Bestätigt | Beispiel: Rohwert 550 → 55,0 V |
 | `0x0010` | Battery SOC | u16 | 1 % | Bestätigt | Ladezustand |
 | `0x0020` | Battery Voltage (Scan) | u16 | 0,016 V | Bestätigt | Gerätetest Jupiter E (12.12.2026): 52,40 V bei Batteriespannung (`0x000F`) 52,3 V – weitere Spannungsmessung, vermutlich BMS-/Pack-Spannung |
@@ -106,7 +106,7 @@ Die bereinigte ESPHome-Konfiguration dieses Repositorys wurde auf einem Jupiter 
 - `0x1200`–`0x1205` liefert den Wert des Kommunikationsmoduls (`202409090159`).
 - Device Type (`0x0025`) = 3 → „Jupiter E 800 W“.
 - `0x0020` = 52,40 V und `0x0021` = 52,34 V (je ×0,016) bei Batteriespannung (`0x000F`) 52,3 V – beide Register sind weitere Spannungsmessungen.
-- BMS Temperature (`0x000E`) bleibt am Jupiter E konstant bei 25,0 °C und ist als Temperatur-Trigger ungeeignet.
+- BMS Temperature (`0x000E`) bleibt am Jupiter E konstant bei 25,0 °C: In 30 Tagen Verlauf (12.11.–12.12.2026) kein einziger abweichender Wert, auch nicht an Tagen mit PV-Spitzen um 500–550 W und SOC-Hüben bis 74 %. Das Register ist damit am Jupiter E keine brauchbare Temperaturmessung (Platzhalter oder extrem grobe Rundung), während es am Jupiter C mit hm2mqtt übereinstimmt.
 - Modbus-Zyklen alle 15 s ohne wiederkehrende Timeouts im Beobachtungsfenster.
 
 ## Weitere Scan-Register ohne Zuordnung
