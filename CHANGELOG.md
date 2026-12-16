@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased – 2026-12-16
+
+Register-Auswertung nach vier Tagen Scan-Beobachtung (Issue #9):
+
+- `0x000E` (BMS Temperature): 25-°C-Untergrenze durch Langzeitdaten zweier Jupiter E belegt – Status „Bestätigt mit Einschränkung“; Platzhalter-Deutung korrigiert
+- `0x0023`: modusgekoppelter Temperatur-Kandidat (zwei Wertbänder 50–59 / 75–84, Sprünge an `0x1002`-Einbrüchen); Skalierung ×0,5/×1 offen, kontrollierter Lasttest steht aus
+- `0x1002` als Modus-Übergangsmarker dokumentiert; Null-Register `0x0011`, `0x0012`, `0x0024`, `0x0026`–`0x002A` als unbelegt/reserviert bestätigt
+
 ## Unreleased – 2026-12-12
 
 Repository-Aufräumung und Dokumentations-Update:

@@ -12,6 +12,7 @@ Diese Liste führt die ursprünglich dokumentierten Register und die später per
 | Status | Bedeutung |
 |---|---|
 | Bestätigt | In der ursprünglichen Register-Tabelle dokumentiert und in der ESPHome-Konfiguration verwendet |
+| Bestätigt mit Einschränkung | Bedeutung durch Messdaten belegt, aber mit dokumentierter Einschränkung (z. B. Anzeigegrenze) |
 | Scan | Per Register-Scan gefunden (Issue #9), Bedeutung/Skalierung teilweise noch zu bestätigen |
 | Unbekannt | Register antwortet, Bedeutung noch nicht zugeordnet |
 | Schreiben unbestätigt | Register ist als Schreibregister dokumentiert, ein funktionierender Schreibweg ist aber nicht bestätigt |
@@ -33,12 +34,12 @@ Diese Liste führt die ursprünglich dokumentierten Register und die später per
 | `0x000B` | PV4 Current | u16 | 0,1 A | Bestätigt | |
 | `0x000C` | PV4 Power | u16 | 1 W | Bestätigt | |
 | `0x000D` | Grid Power / AC Output Power | u16 | 1 W | Bestätigt | Netz-/AC-Leistung |
-| `0x000E` | BMS Temperature | u16 | 0,1 °C | Scan | Jupiter C: stimmt exakt mit der BMS-Temperatur aus hm2mqtt überein. Jupiter E: 30 Tage konstant 25,0 °C trotz Ladephasen bis ca. 550 W (Verlaufsprüfung 12.12.2026) – offenbar Platzhalterwert oder extrem grob gerundet, keine brauchbare Messung; ein anderer Jupiter-E-Nutzer sah kurzzeitig 26 °C |
+| `0x000E` | BMS Temperature | u16 | 0,1 °C | Bestätigt mit Einschränkung | Reale Temperatur mit harter Untergrenze bei 25,0 °C (Werte darunter werden nie ausgegeben). Oberhalb der Grenze folgt der Wert der Gerätetemperatur: Langzeitdaten zweier Jupiter E (Issue #9) zeigen typisch ca. +6 °C über einem Sensor auf dem Gehäuse/am Akku (lastabhängig ca. +3 bis +8 °C), Maximum 46 °C im Sommer. Rohwechsel nur ganze Grade beobachtet (Skalierung ×0,1, Quantisierung 1 °C). Im Winter konstant 25,0 °C – als Messung dann unbrauchbar, als Thermal-Warnung im Sommer geeignet. Jupiter C: stimmt mit der BMS-Temperatur aus hm2mqtt überein |
 | `0x000F` | Battery Voltage | u16 | 0,1 V | Bestätigt | Beispiel: Rohwert 550 → 55,0 V |
 | `0x0010` | Battery SOC | u16 | 1 % | Bestätigt | Ladezustand |
 | `0x0020` | Battery Voltage (Scan) | u16 | 0,016 V | Bestätigt | Gerätetest Jupiter E (12.12.2026): 52,40 V bei Batteriespannung (`0x000F`) 52,3 V – weitere Spannungsmessung, vermutlich BMS-/Pack-Spannung |
 | `0x0021` | Battery Voltage (Scan) | u16 | 0,016 V | Bestätigt | Gerätetest Jupiter E (12.12.2026): 52,34 V bei Batteriespannung (`0x000F`) 52,3 V – weitere Spannungsmessung, vermutlich BMS-/Pack-Spannung |
-| `0x0023` | Unbekannt | u16 | – | Unbekannt | Scan-Wert schwankte ungefähr zwischen 61 und 82 |
+| `0x0023` | Temperatur-Kandidat (modusgekoppelt) | u16 | ×0,5 oder ×1 °C (offen) | Scan | Vier-Tage-Verlauf Jupiter E (12.–16.12.2026, Issue #9): zwei Wertbänder 50–59 und 75–84 ohne Zwischenwerte; 10 Sprünge zwischen den Bändern fallen exakt auf Einbrüche von `0x1002` – Temperatur der selbstwärmenden Elektronik plus Modus-Offset ca. +25 roh im aktiven Modus. Nachtminima 50–51 bei −2,3 °C Außentemperatur schließen Zell-/Umgebungstemperatur aus; ganzzahlige Spannung und Fahrenheit sind widerlegt. Skalierung offen: ×0,5 Platinen-/Innentemperatur (Basis 25–29,5 °C, aktiv 37,5–42 °C; Juli-Scan 61–82 → 30,5–41 °C) oder ×1 MOS-/Wechselrichter-Temperatur (aktiv 75–84 °C, aber 50–59 °C bei 0 W im Dezember hoch). Kontrollierter Lasttest steht aus |
 
 ## Energiezähler
 
@@ -76,10 +77,10 @@ Gerätetyp-Zuordnung aus Community-Registerlisten (Wert 3 am Jupiter E per Gerä
 
 | Adresse | Name | Typ | Status | Hinweise |
 |---:|---|---|---|---|
-| `0x1000` | Unbekannt | u16 | Unbekannt | Scan-Wert 1 |
-| `0x1001` | Unbekannt | u16 | Unbekannt | Scan-Wert wechselte zwischen 2 und 3 |
-| `0x1002` | Unbekannt | u16 | Unbekannt | Scan-Wert 1 |
-| `0x1003` | Unbekannt | u16 | Unbekannt | Scan-Wert 1 |
+| `0x1000` | Unbekannt | u16 | Unbekannt | Vier-Tage-Verlauf Jupiter E (12.–16.12.2026): konstant 1 |
+| `0x1001` | Unbekannt | u16 | Unbekannt | Werte 1–3; Wechsel 3→1 exakt beim `0x0023`-Abwärtssprung am 13.12.2026 14:55 Uhr, 1→2→3 am 16.12.2026 16:40 Uhr |
+| `0x1002` | Modus-Übergangsmarker (Kandidat) | u16 | Scan | Normalwert 1 mit kurzen Einbrüchen auf 0 (4–75 s); alle 10 Bandwechsel von `0x0023` im Vier-Tage-Verlauf fallen auf einen solchen Einbruch |
+| `0x1003` | Unbekannt | u16 | Unbekannt | Wechselt 0/1; Nullsegmente häufen sich in den Hochband-Zeiten von `0x0023` (14.12.2026: 58 Segmente) |
 | `0x1004` | PV1 Working Status | u16 | Bestätigt | 0 = nicht aktiv, 1 = aktiv |
 | `0x1005` | PV2 Working Status | u16 | Bestätigt | 0 = nicht aktiv, 1 = aktiv |
 | `0x1006` | PV3 Working Status | u16 | Bestätigt | 0 = nicht aktiv, 1 = aktiv |
@@ -106,12 +107,12 @@ Die bereinigte ESPHome-Konfiguration dieses Repositorys wurde auf einem Jupiter 
 - `0x1200`–`0x1205` liefert den Wert des Kommunikationsmoduls (`202409090159`).
 - Device Type (`0x0025`) = 3 → „Jupiter E 800 W“.
 - `0x0020` = 52,40 V und `0x0021` = 52,34 V (je ×0,016) bei Batteriespannung (`0x000F`) 52,3 V – beide Register sind weitere Spannungsmessungen.
-- BMS Temperature (`0x000E`) bleibt am Jupiter E konstant bei 25,0 °C: In 30 Tagen Verlauf (12.11.–12.12.2026) kein einziger abweichender Wert, auch nicht an Tagen mit PV-Spitzen um 500–550 W und SOC-Hüben bis 74 %. Das Register ist damit am Jupiter E keine brauchbare Temperaturmessung (Platzhalter oder extrem grobe Rundung), während es am Jupiter C mit hm2mqtt übereinstimmt.
+- BMS Temperature (`0x000E`) bleibt am Jupiter E im Winter konstant bei 25,0 °C: In 30 Tagen Verlauf (12.11.–12.12.2026) kein einziger abweichender Wert, auch nicht an Tagen mit PV-Spitzen um 500–550 W und SOC-Hüben bis 74 %. Langzeitdaten zweier weiterer Jupiter E (Issue #9, Auswertung 13.–16.12.2026) zeigen: 25 °C ist eine harte Untergrenze des Registers, darüber folgt der Wert der Gerätetemperatur (typisch ca. +6 °C über einem Sensor auf dem Gehäuse/am Akku, Maximum 46 °C im Sommer). Die konstanten 25,0 °C im kalten Schuppen sind damit die erwartete Untergrenze, kein Platzhalter. Am Jupiter C stimmt der Wert mit hm2mqtt überein.
 - Modbus-Zyklen alle 15 s ohne wiederkehrende Timeouts im Beobachtungsfenster.
 
 ## Weitere Scan-Register ohne Zuordnung
 
-Diese Register antworteten im Scan mit 0 oder ohne erkennbare Änderung und sind noch nicht zugeordnet:
+Diese Register antworteten im Scan mit 0 und blieben auch im Vier-Tage-Verlauf (12.–16.12.2026) durchgehend 0 – auch an der PV-Spitze (334 W) und bei Ladebeginn/-ende. Sie gelten auf der Jupiter-E-Firmware als unbelegt/reserviert:
 
 `0x0011`, `0x0012`, `0x0024`, `0x0026`, `0x0027`, `0x0028`, `0x0029`, `0x002A`
 
